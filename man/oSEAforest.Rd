@@ -12,6 +12,8 @@ oSEAforest(
   color.title = expression(-log[10]("FDR")),
   zlim = NULL,
   shape = 18,
+  size.range = c(0, 1),
+  slim = NULL,
   size.title = "Number\\nof genes",
   wrap.width = 50,
   legend.direction = c("vertical", "horizontal", "auto"),
@@ -20,10 +22,11 @@ oSEAforest(
 }
 \arguments{
 \item{obj}{an \code{eSET} from \code{\link[=oSEA]{oSEA()}}, or a data frame from \code{\link[=oSEAextract]{oSEAextract()}}
-(must contain \code{or}, \code{CIl}, \code{CIu}, \code{adjp}, \code{nO}, \code{name}).}
+(must contain \code{name}, \code{adjp}, \code{or}, \code{CIl}, \code{CIu}; \code{nO} and \code{namespace} are
+used when present).}
 
-\item{top}{keep the top-N terms by odds ratio (after filtering to
-\code{adjp < adjp.cutoff}). Default \code{10}.}
+\item{top}{keep the top-N terms by odds ratio within each namespace (after
+filtering to \code{adjp < adjp.cutoff}). Default \code{10}.}
 
 \item{adjp.cutoff}{FDR threshold for inclusion. Default \code{0.05}.}
 
@@ -33,28 +36,39 @@ oSEAforest(
 \item{color.title}{legend title for the colour scale. Default
 \code{expression(-log[10]("FDR"))}.}
 
-\item{zlim}{length-2 numeric limits for the colour scale, or \code{NULL} to auto.}
+\item{zlim}{length-2 numeric limits for the colour scale, or \code{NULL} to take
+\code{c(0, ceiling(max(-log10(adjp))))}. Values outside are clamped.}
 
 \item{shape}{plotting shape. Default \code{18} (filled diamond).}
 
+\item{size.range}{point-size range. Default \code{c(0, 1)} (matching OpenXGR).}
+
+\item{slim}{length-2 size limits, or \code{NULL} to take
+\code{c(0, ceiling(max(nO)))}. Values outside are clamped.}
+
 \item{size.title}{legend title for point size. Default \code{"Number\\nof genes"}.}
 
-\item{wrap.width}{wrap term labels to this width (characters), or \code{NULL}.
+\item{wrap.width}{wrap term labels to this width (characters), collapsing to
+the first line plus "..." when wrapped, or \code{NULL} to leave labels intact.
 Default \code{50}.}
 
-\item{legend.direction}{\code{"auto"}, \code{"horizontal"}, or \code{"vertical"}.}
+\item{legend.direction}{\code{"vertical"} (default), \code{"horizontal"}, or \code{"auto"}.}
 
 \item{sortBy}{\code{"or"} (default) to order terms by odds ratio, or \code{"none"}.}
 }
 \value{
-A \code{ggplot} object.
+A \code{ggplot} object (or \code{NULL} if no term passes the filters).
 }
 \description{
-Reproduces the OpenXGR enrichment forest plot: each enriched term is drawn as
-a point on the \verb{log2(odds ratio)} axis with a horizontal range giving the
-95\% confidence interval (\code{log2(CIl)}..\code{log2(CIu)}). Points are coloured by
-significance \code{-log10(FDR)} using the \code{spectral.top} colour map, and sized by
-the number of overlapping genes. Terms are ordered by odds ratio.
+Reproduces the OpenXGR enrichment forest plot exactly. Each enriched term is
+drawn as a diamond on the \verb{log2(odds ratio)} axis with a horizontal range
+giving the 95\% confidence interval (\code{log2(CIl)}..\code{log2(CIu)}). Diamonds are
+coloured by significance \code{-log10(FDR)} using the \code{spectral.top} colour map
+(light yellow -> red) and sized by the number of overlapping genes. Terms are
+ordered by odds ratio (highest at the top) and, when more than one namespace
+is present, faceted by namespace. The styling (\code{theme_classic}, small fonts,
+vertically stacked legends with point-size above the colour bar) mirrors the
+original \code{oSEAforest()}.
 }
 \examples{
 data(RXGR_example_set)

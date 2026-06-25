@@ -13,6 +13,6 @@
 #'   labs theme_bw theme element_blank ggsave
 #' @importFrom ggplot2 .data
 #' @importFrom grDevices colorRampPalette rainbow
-#' @importFrom stats fisher.test p.adjust
+#' @importFrom stats fisher.test p.adjust quantile
 #' @importFrom utils head download.file write.table
 "_PACKAGE"

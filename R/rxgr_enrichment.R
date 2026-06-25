@@ -61,8 +61,10 @@ rxgr_enrichment <- function(data, set = NULL, background = NULL,
   if (nrow(eset$info) > 0L) {
     dotplot <- oSEAdotplot(eset, FDR.cutoff = min(FDR.cutoff, 0.05),
                            label.top = 5, size.title = "Number of genes")
+    # zlim as OpenXGR sets it: 0 .. ceiling(95th percentile of -log10(FDR))
+    zmax <- ceiling(stats::quantile(-log10(eset$info$adjp), 0.95, names = FALSE))
     forest <- tryCatch(
-      oSEAforest(eset, top = 10, colormap = "spectral.top",
+      oSEAforest(eset, top = 10, colormap = "spectral.top", zlim = c(0, zmax),
                  size.title = "Number\nof genes", sortBy = "or"),
       error = function(e) { if (verbose) message("forest: ", conditionMessage(e)); NULL }
     )
